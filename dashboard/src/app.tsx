@@ -14,33 +14,42 @@ export function App({ store }: AppProps): React.ReactElement {
   const state = useStore(store);
   const { exit } = useApp();
 
-  useInput((input, key) => {
-    if (input === "q") {
-      exit();
-      return;
-    }
-    if (input === "1" || key.leftArrow) {
-      store.setActivePage("agent-monitor");
-    } else if (input === "2" || key.rightArrow) {
-      store.setActivePage("workflow-tracker");
-    } else if (state.activePage === "agent-monitor") {
-      if (key.upArrow || key.downArrow) {
-        const { agents, selectedAgentId } = state;
-        if (agents.length === 0) return;
+  const isRawModeSupported = process.stdin.isTTY ?? false;
 
-        const currentIndex = agents.findIndex((a) => a.id === selectedAgentId);
-        let nextIndex: number;
-
-        if (key.upArrow) {
-          nextIndex = currentIndex <= 0 ? agents.length - 1 : currentIndex - 1;
-        } else {
-          nextIndex = currentIndex >= agents.length - 1 ? 0 : currentIndex + 1;
-        }
-
-        store.selectAgent(agents[nextIndex]!.id);
+  useInput(
+    (input, key) => {
+      if (input === "q") {
+        exit();
+        return;
       }
-    }
-  });
+      if (input === "1" || key.leftArrow) {
+        store.setActivePage("agent-monitor");
+      } else if (input === "2" || key.rightArrow) {
+        store.setActivePage("workflow-tracker");
+      } else if (state.activePage === "agent-monitor") {
+        if (key.upArrow || key.downArrow) {
+          const { agents, selectedAgentId } = state;
+          if (agents.length === 0) return;
+
+          const currentIndex = agents.findIndex(
+            (a) => a.id === selectedAgentId,
+          );
+          let nextIndex: number;
+
+          if (key.upArrow) {
+            nextIndex =
+              currentIndex <= 0 ? agents.length - 1 : currentIndex - 1;
+          } else {
+            nextIndex =
+              currentIndex >= agents.length - 1 ? 0 : currentIndex + 1;
+          }
+
+          store.selectAgent(agents[nextIndex]!.id);
+        }
+      }
+    },
+    { isActive: isRawModeSupported },
+  );
 
   return (
     <Box flexDirection="column" height="100%">

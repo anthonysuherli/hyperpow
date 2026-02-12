@@ -96,8 +96,11 @@ async function main() {
   process.on("SIGINT", cleanup);
   process.on("SIGTERM", cleanup);
 
-  await instance.waitUntilExit();
-  await server.close();
+  // waitUntilExit resolves when user presses q or Ctrl+C in TTY mode.
+  // In non-TTY mode (background/piped), keep running via socket server.
+  instance.waitUntilExit().then(async () => {
+    await server.close();
+  });
 }
 
 main().catch((err) => {
