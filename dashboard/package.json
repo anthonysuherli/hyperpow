@@ -1,0 +1,27 @@
+{
+  "name": "hyperpow-dash",
+  "version": "0.1.0",
+  "description": "Terminal UI dashboard for monitoring Claude Code sessions",
+  "type": "module",
+  "bin": {
+    "hyperpow-dash": "./bin/hyperpow-dash.ts"
+  },
+  "scripts": {
+    "dev": "tsx bin/hyperpow-dash.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@inkjs/ui": "^2.0.0",
+    "chokidar": "^4.0.0",
+    "ink": "^5.1.0",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "ink-testing-library": "^4.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
