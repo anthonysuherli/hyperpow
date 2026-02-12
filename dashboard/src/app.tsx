@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, useInput } from "ink";
+import { Box, useApp, useInput } from "ink";
 import type { Store } from "./store.js";
 import { useStore } from "./use-store.js";
 import { TabBar } from "./components/tab-bar.js";
@@ -12,8 +12,13 @@ interface AppProps {
 
 export function App({ store }: AppProps): React.ReactElement {
   const state = useStore(store);
+  const { exit } = useApp();
 
   useInput((input, key) => {
+    if (input === "q") {
+      exit();
+      return;
+    }
     if (input === "1" || key.leftArrow) {
       store.setActivePage("agent-monitor");
     } else if (input === "2" || key.rightArrow) {

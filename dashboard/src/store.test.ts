@@ -142,6 +142,22 @@ describe("createStore", () => {
     expect(store.getState().selectedAgentId).toBe(agentId);
   });
 
+  it("tracks supporting skills in activeSkills", () => {
+    store.handleLogMessage({
+      uuid: "msg-1",
+      timestamp: "2026-01-01T00:00:01Z",
+      type: "assistant",
+      toolName: "Skill",
+      toolInput: { skill: "superpowers:test-driven-development" },
+    });
+    const state = store.getState();
+    // Supporting skills should appear in activeSkills even without a pipeline stage
+    expect(state.activeSkills).toHaveLength(1);
+    expect(state.activeSkills[0]!.name).toBe("test-driven-development");
+    // Pipeline should remain unchanged
+    expect(state.pipeline.every((p) => p.status === "inactive")).toBe(true);
+  });
+
   it("notifies subscribers on state change", () => {
     let notified = false;
     store.subscribe(() => {

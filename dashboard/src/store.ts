@@ -39,12 +39,10 @@ function createDefaultState(): DashboardState {
   };
 }
 
-let agentCounter = 0;
-
-function createAgent(name: string): Agent {
-  agentCounter += 1;
+function createAgent(counter: { value: number }, name: string): Agent {
+  counter.value += 1;
   return {
-    id: `agent-${agentCounter}`,
+    id: `agent-${counter.value}`,
     name,
     status: "active",
     currentAction: "",
@@ -62,6 +60,7 @@ function createAgent(name: string): Agent {
 }
 
 export function createStore() {
+  const agentCounter = { value: 0 };
   let state = createDefaultState();
   const listeners: Set<() => void> = new Set();
 
@@ -74,7 +73,7 @@ export function createStore() {
   function getOrCreateMainAgent(): Agent {
     let main = state.agents.find((a) => a.name === "Main");
     if (!main) {
-      main = createAgent("Main");
+      main = createAgent(agentCounter, "Main");
       state.agents = [...state.agents, main];
     }
     return main;
@@ -140,7 +139,7 @@ export function createStore() {
       const description = (msg.toolInput.description as string) || "Sub-agent";
       // Ensure main agent exists
       getOrCreateMainAgent();
-      const subAgent = createAgent(description);
+      const subAgent = createAgent(agentCounter, description);
       state = {
         ...state,
         agents: [...state.agents, subAgent],
@@ -152,18 +151,21 @@ export function createStore() {
       // skill format: "superpowers:skill-name" or just "skill-name"
       const skillName = skillFull.includes(":") ? skillFull.split(":")[1]! : skillFull;
       const targetStage = SKILL_TO_STAGE[skillName];
-      if (targetStage) {
-        state = {
-          ...state,
-          pipeline: state.pipeline.map((p) =>
+
+      const updatedPipeline = targetStage
+        ? state.pipeline.map((p) =>
             p.stage === targetStage ? { ...p, status: "active" as const } : p
-          ),
-          activeSkills: [
-            ...state.activeSkills,
-            { name: skillName, startedAt: Date.now() } satisfies ActiveSkill,
-          ],
-        };
-      }
+          )
+        : state.pipeline;
+
+      state = {
+        ...state,
+        pipeline: updatedPipeline,
+        activeSkills: [
+          ...state.activeSkills,
+          { name: skillName, startedAt: Date.now() } satisfies ActiveSkill,
+        ],
+      };
     }
 
     if (msg.toolName === "Read" && msg.toolInput) {
