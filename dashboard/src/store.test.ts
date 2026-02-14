@@ -170,6 +170,38 @@ describe("createStore", () => {
     expect(state.activeSkills[0]!.name).toBe("brainstorming");
   });
 
+  it("deduplicates skill-invoked events", () => {
+    store.handleHookEvent({
+      type: "skill-invoked",
+      skill: "brainstorming",
+      timestamp: "2026-01-01T00:00:01Z",
+    });
+    store.handleHookEvent({
+      type: "skill-invoked",
+      skill: "brainstorming",
+      timestamp: "2026-01-01T00:00:05Z",
+    });
+    const state = store.getState();
+    expect(state.activeSkills).toHaveLength(1);
+  });
+
+  it("deduplicates between hook event and log message", () => {
+    store.handleHookEvent({
+      type: "skill-invoked",
+      skill: "brainstorming",
+      timestamp: "2026-01-01T00:00:01Z",
+    });
+    store.handleLogMessage({
+      uuid: "msg-1",
+      timestamp: "2026-01-01T00:00:02Z",
+      type: "assistant",
+      toolName: "Skill",
+      toolInput: { skill: "superpowers:brainstorming" },
+    });
+    const state = store.getState();
+    expect(state.activeSkills).toHaveLength(1);
+  });
+
   it("notifies subscribers on state change", () => {
     let notified = false;
     store.subscribe(() => {

@@ -186,13 +186,19 @@ export function createStore() {
           )
         : state.pipeline;
 
+      const alreadyTracked = state.activeSkills.some(
+        (s) => s.name === skillName,
+      );
+
       state = {
         ...state,
         pipeline: updatedPipeline,
-        activeSkills: [
-          ...state.activeSkills,
-          { name: skillName, startedAt: Date.now() } satisfies ActiveSkill,
-        ],
+        activeSkills: alreadyTracked
+          ? state.activeSkills
+          : [
+              ...state.activeSkills,
+              { name: skillName, startedAt: Date.now() } satisfies ActiveSkill,
+            ],
       };
     }
 
