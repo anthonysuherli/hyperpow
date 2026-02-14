@@ -47,8 +47,9 @@ if [ "$TOOL" = "Skill" ]; then
     if ! grep -q "\"name\":\"${SKILL_NAME}\"" "$STATE_FILE" 2>/dev/null; then
       # Insert new skill entry into the skills array
       sed "s/\"skills\":\[/\"skills\":[{\"name\":\"${SKILL_NAME}\",\"invokedAt\":\"${TIMESTAMP}\"},/" "$STATE_FILE" > "${STATE_FILE}.tmp" && mv "${STATE_FILE}.tmp" "$STATE_FILE"
-      # Clean up potential leading comma after opening bracket: [{...},]  is fine, but [,{...}] is not
+      # Clean up malformed JSON: remove leading comma [,{...} and trailing comma ,]
       sed 's/\[,/[/' "$STATE_FILE" > "${STATE_FILE}.tmp" && mv "${STATE_FILE}.tmp" "$STATE_FILE"
+      sed 's/,]/]/' "$STATE_FILE" > "${STATE_FILE}.tmp" && mv "${STATE_FILE}.tmp" "$STATE_FILE"
     fi
 
     # Update pipeline stage based on skill
