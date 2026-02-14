@@ -130,6 +130,34 @@ export function createStore() {
         };
         break;
       }
+      case "skill-invoked": {
+        const skillName = event.skill.includes(":")
+          ? event.skill.split(":")[1]!
+          : event.skill;
+        const targetStage = SKILL_TO_STAGE[skillName];
+
+        const alreadyTracked = state.activeSkills.some(
+          (s) => s.name === skillName,
+        );
+
+        const updatedPipeline = targetStage
+          ? state.pipeline.map((p) =>
+              p.stage === targetStage ? { ...p, status: "active" as const } : p
+            )
+          : state.pipeline;
+
+        state = {
+          ...state,
+          pipeline: updatedPipeline,
+          activeSkills: alreadyTracked
+            ? state.activeSkills
+            : [
+                ...state.activeSkills,
+                { name: skillName, startedAt: Date.now() },
+              ],
+        };
+        break;
+      }
     }
     notify();
   }
