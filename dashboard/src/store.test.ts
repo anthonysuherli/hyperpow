@@ -158,6 +158,18 @@ describe("createStore", () => {
     expect(state.pipeline.every((p) => p.status === "inactive")).toBe(true);
   });
 
+  it("handles skill-invoked hook event", () => {
+    store.handleHookEvent({
+      type: "skill-invoked",
+      skill: "brainstorming",
+      timestamp: "2026-01-01T00:00:01Z",
+    });
+    const state = store.getState();
+    expect(state.pipeline[0]!.status).toBe("active");
+    expect(state.activeSkills).toHaveLength(1);
+    expect(state.activeSkills[0]!.name).toBe("brainstorming");
+  });
+
   it("notifies subscribers on state change", () => {
     let notified = false;
     store.subscribe(() => {

@@ -3,6 +3,7 @@ export type HookEvent =
   | { type: "session-start"; timestamp: string; projectDir: string }
   | { type: "tool-call"; tool: string; status: "started"; agentId?: string; toolUseId: string }
   | { type: "tool-result"; tool: string; status: "success" | "error"; agentId?: string; toolUseId: string; summary: string }
+  | { type: "skill-invoked"; skill: string; timestamp: string }
   | { type: "session-end"; timestamp: string };
 
 // Parsed from JSONL conversation logs
